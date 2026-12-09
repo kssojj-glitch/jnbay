@@ -382,7 +382,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <button type="button" class="btn ghost" id="copy">Copier pour un e-mail</button>
           </div>
           <p class="copy-ok" id="copyMsg" role="status"></p>
-          <p class="hint" style="font-size:.84rem;color:var(--muted)">Par e-mail : collez le texte et envoyez-le à <span class="mail">kssojj@gmail.com</span>. Par téléphone : <span class="mail">06 95 63 37 52</span>.</p>
+          <p class="hint" style="font-size:.84rem;color:var(--muted)">Par e-mail : collez le texte et envoyez-le à <span class="mail">jnbay360@gmail.com</span>. Par téléphone : <span class="mail">06 95 63 37 52</span>.</p>
         </div>
 
         <div class="nav">
@@ -439,7 +439,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <footer>
   <div class="wrap">
     <div><span class="brand" style="font-size:1.4rem">JNBAY</span><br>États des lieux &amp; prise de vue 360° · Paris – IDF</div>
-    <div>E-mail : <span class="mail">kssojj@gmail.com</span><br>WhatsApp : <span class="mail">06 95 63 37 52</span></div>
+    <div>E-mail : <span class="mail">jnbay360@gmail.com</span><br>WhatsApp : <span class="mail">06 95 63 37 52</span></div>
   </div>
 </footer>
 
@@ -597,7 +597,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   $("copy").addEventListener("click",()=>{
     const txt=$("recap").textContent;
     const fallback=()=>{const r=document.createRange();r.selectNodeContents($("recap"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyMsg").textContent="Texte sélectionné : copiez-le avec Ctrl+C (ou appui long sur mobile).";};
-    try{ navigator.clipboard.writeText(txt).then(()=>{$("copyMsg").textContent="Demande copiée. Collez-la dans un e-mail à kssojj@gmail.com.";},fallback);}catch(e){fallback();}
+    try{ navigator.clipboard.writeText(txt).then(()=>{$("copyMsg").textContent="Demande copiée. Collez-la dans un e-mail à jnbay360@gmail.com.";},fallback);}catch(e){fallback();}
   });
 
   document.getElementById("form").addEventListener("input",syncFields);
