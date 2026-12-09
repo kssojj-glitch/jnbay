@@ -241,10 +241,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
               <label><input type="radio" name="client" id="c-proprio" value="Propriétaire bailleur"><span>Propriétaire bailleur</span></label>
             </div>
           </div>
-          <div class="field"><span class="lbl">Type d'état des lieux</span>
+          <div class="field"><span class="lbl">Prestation</span>
             <div class="seg">
-              <label><input type="radio" name="mission" id="m-entree" value="Entrée" checked><span>Entrée</span></label>
-              <label><input type="radio" name="mission" id="m-sortie" value="Sortie"><span>Sortie</span></label>
+              <label><input type="radio" name="mission" id="m-entree" value="Entrée" checked><span>État des lieux d'entrée</span></label>
+              <label><input type="radio" name="mission" id="m-sortie" value="Sortie"><span>État des lieux de sortie</span></label>
+              <label><input type="radio" name="mission" id="m-360" value="360"><span>Visite 360° seule</span></label>
             </div>
           </div>
           <div class="field"><span class="lbl">Nature du bien</span>
@@ -286,8 +287,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <div class="field" id="f-meuble">
             <label class="check"><input type="checkbox" id="meuble"><span>Logement meublé<small>Inventaire du mobilier inclus.</small></span></label>
           </div>
-          <div class="field">
+          <div class="field" id="f-opt360">
             <label class="check"><input type="checkbox" id="opt360"><span>Option prise de vue 360°<small>Visite immersive du bien, forfait 60 € HT.</small></span></label>
+          </div>
+          <div class="field">
             <label class="check"><input type="checkbox" id="loin"><span>Le bien est à plus de 10 km du lieu de remise des clés<small>Frais de déplacement forfaitaires de 20 € HT. Sinon, le déplacement est offert.</small></span></label>
           </div>
         </div>
@@ -427,9 +430,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <tbody><tr><td>Tarif</td><td>120</td><td>200</td><td>250</td><td>300</td><td>Sur devis</td></tr></tbody>
       </table>
     </div>
+    <div class="sec-head" id="tarifs-360" style="margin-top:36px">
+      <p class="eyebrow">Visite virtuelle 360°</p>
+      <h3 style="font-family:var(--display);font-size:1.7rem;font-weight:600;margin:0">La visite 360° seule, sans état des lieux</h3>
+      <p>Un lien à partager dans vos annonces, vos e-mails ou sur votre site. <a href="https://view.ricoh360.com/19e22711-05bb-4981-a8e7-19a546cb9926" target="_blank" rel="noopener" style="color:var(--bronze);font-weight:600">Voir un exemple de visite</a></p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Visite 360° seule</th><th>Studio / T1<br>jusqu'à 35 m²</th><th>T2 / T3<br>35 à 70 m²</th><th>T4 / maison<br>70 à 120 m²</th><th>Local pro<br>jusqu'à 100 m²</th><th>Au-delà</th></tr></thead>
+        <tbody><tr><td>Tarif</td><td>120</td><td>160</td><td>220</td><td>190</td><td>Sur devis</td></tr></tbody>
+      </table>
+    </div>
     <div class="extras">
       <div><b>50 / 60 / 180 €</b>Colocation : chambre seule, avec parties communes, logement entier</div>
-      <div><b>60 €</b>Option prise de vue 360°</div>
+      <div><b>60 €</b>Visite 360° ajoutée à un état des lieux, au même rendez-vous</div>
       <div><b>Offert</b>Déplacement jusqu'à 10 km, puis forfait 20 €</div>
       <div><b>40 €</b>Annulation moins de 4 h avant la mission</div>
     </div>
@@ -453,7 +467,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   const DUREE = {T1:60,T2:80,T34:90,T34b:105,T5:120,T6:130};
   function duration(){
     const n=val("nature");
-    if(!(n==="appt"||n==="maison")) return null;
+    if(is360() || !(n==="appt"||n==="maison")) return null;
     return DUREE[$("typo").value] + ($("meuble").checked?40:0);
   }
   function hm(m){ const h=Math.floor(m/60), r=m%60; return h+"h"+(r?String(r).padStart(2,"0"):"00"); }
@@ -466,13 +480,25 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     coloc:  {seule:50,communes:60,totalite:180},
     local:  {"100":120,"200":200,"300":250,"400":300,"500":null,"501":null}
   };
+  // Visite 360° seule (sans état des lieux), € HT
+  const P360 = {
+    appt:   {T1:120,T2:160,T34:160,T34b:220,T5:220,T6:null},
+    maison: {T1:220,T2:220,T34:220,T34b:220,T5:220,T6:null},
+    local:  {"100":190}
+  };
+  const is360 = () => val("mission")==="360";
   const NATURE = {appt:"Appartement",maison:"Maison / villa",coloc:"Chambre en colocation",local:"Local commercial / pro",annexe:"Garage / parking / cave"};
   const typoKey = () => { const v=$("typo").value; return v==="T34b"?"T34":v; };
   const typoLabel = () => $("typo").selectedOptions[0].textContent;
 
   function estimate(){
     const n = val("nature"), lines=[]; let devis=false, total=0;
-    if(n==="appt"||n==="maison"){
+    if(is360()){
+      let p=null, lbl="Visite 360° – "+NATURE[n];
+      if(n==="appt"||n==="maison"){ p=P360[n][$("typo").value]; lbl+=" "+typoLabel(); }
+      else if(n==="local"){ p=P360.local[$("surfLocal").value]; lbl="Visite 360° – local "+$("surfLocal").selectedOptions[0].textContent; }
+      if(p==null){devis=true;lines.push([lbl,"Sur devis"]);} else {total+=p;lines.push([lbl,p+" €"]);}
+    } else if(n==="appt"||n==="maison"){
       const p = PRICES[n][typoKey()];
       if(p==null){devis=true;lines.push([NATURE[n]+" "+typoLabel(),"Sur devis"]);}
       else{total+=p;lines.push([NATURE[n]+" "+typoLabel(),p+" €"]);}
@@ -484,7 +510,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       if(p==null){devis=true;lines.push(["Local "+$("surfLocal").selectedOptions[0].textContent,"Sur devis"]);}
       else{total+=p;lines.push(["Local "+$("surfLocal").selectedOptions[0].textContent,p+" €"]);}
     } else {devis=true;lines.push(["Garage / parking / cave","Sur devis"]);}
-    if($("opt360").checked){total+=60;lines.push(["Prise de vue 360°","+60 €"]);}
+    if(!is360() && $("opt360").checked){total+=60;lines.push(["Prise de vue 360°","+60 €"]);}
     if($("loin").checked){total+=20;lines.push(["Déplacement > 10 km","+20 €"]);}
     else lines.push(["Déplacement ≤ 10 km","Offert"]);
     if($("urg").checked){total+=30;lines.push(["Urgence (si acceptée)","+30 €"]);}
@@ -509,7 +535,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   function syncFields(){
     const n=val("nature");
     $("f-typo").hidden = !(n==="appt"||n==="maison");
-    $("f-meuble").hidden = !(n==="appt"||n==="maison");
+    $("f-meuble").hidden = is360() || !(n==="appt"||n==="maison");
+    $("f-opt360").hidden = is360();
     $("f-coloc").hidden = n!=="coloc";
     $("f-surface-local").hidden = n!=="local";
     const agence = val("client")==="Agence immobilière";
@@ -552,16 +579,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     const annexes=["a-cave","a-parking","a-garage","a-autre"].filter(id=>$(id).checked).map(id=>$(id).value).join(", ");
     const L=[];
     const add=(k,v)=>{ if(v && String(v).trim()) L.push(k+" : "+String(v).trim()); };
-    L.push("NOUVELLE MISSION – ÉTAT DES LIEUX");
+    L.push(is360() ? "NOUVELLE MISSION – VISITE 360°" : "NOUVELLE MISSION – ÉTAT DES LIEUX");
     L.push("");
     add("Demandeur", val("client"));
-    add("Mission", "État des lieux de "+val("mission").toLowerCase());
+    add("Mission", is360() ? "Visite virtuelle 360° (sans état des lieux)" : "État des lieux de "+val("mission").toLowerCase());
     let bien=NATURE[n];
-    if(n==="appt"||n==="maison") bien+=" "+typoLabel()+($("meuble").checked?" meublé":" non meublé");
+    if(n==="appt"||n==="maison") bien+=" "+typoLabel()+(is360()?"":($("meuble").checked?" meublé":" non meublé"));
     if(n==="coloc") bien+=" – "+$("coloc").selectedOptions[0].textContent;
     if(n==="local") bien+=" – "+$("surfLocal").selectedOptions[0].textContent;
     add("Bien", bien);
-    add("Options", [$("opt360").checked?"Prise de vue 360°":"", $("loin").checked?"Déplacement > 10 km":""].filter(Boolean).join(", "));
+    add("Options", [(!is360() && $("opt360").checked)?"Prise de vue 360°":"", $("loin").checked?"Déplacement > 10 km":""].filter(Boolean).join(", "));
     const dm=duration();
     add("Durée estimée", dm==null?"À confirmer":hm(dm));
     $("bookDur").textContent = dm==null ? "à confirmer" : hm(dm);
